@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chama Box" />
+  <meta name="description" content="Chama Box · Performance OS para Brayan Morales." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <title>Chama Box · Performance OS</title>
+</head>
+<body>
+
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-scan" aria-hidden="true"></div>
+
+  <!-- HUD top -->
+  <header class="hud" role="banner">
+    <div class="hud__brand">
+      <svg class="hud__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00B8FF"/>
+            <stop offset="100%" stop-color="#0066CC"/>
+          </linearGradient>
+        </defs>
+        <path d="M2 16 L8 6 L24 6 L30 16 L24 26 L8 26 Z" fill="none" stroke="url(#markGrad)" stroke-width="1.6"/>
+        <path d="M11 16 H21" stroke="#00B8FF" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="11" cy="16" r="2.6" fill="#00B8FF"/>
+        <circle cx="21" cy="16" r="2.6" fill="#FF2D4A"/>
+      </svg>
+      <div class="hud__title">
+        <strong>CHAMA BOX</strong>
+        <span class="hud__sub" id="hud-sub">Performance OS</span>
+      </div>
+    </div>
+    <div class="hud__status">
+      <div class="status-pill" id="system-pill">
+        <span class="status-pill__dot"></span>
+        <span class="status-pill__label" id="system-pill-label">EN LÍNEA</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="app" role="main">
+
+    <!-- ========= DASHBOARD / HOY ========= -->
+    <section class="view" data-view="dashboard" aria-label="Hoy">
+      <div class="hero">
+        <div class="hero__greet">
+          <span class="hero__time" id="hero-time">--:--</span>
+          <span class="hero__date" id="hero-date">—</span>
+        </div>
+        <h1 class="hero__hello" id="hero-hello">Brayan, <span>el cuerpo no negocia.</span></h1>
+        <p class="hero__quote" id="hero-quote">Cargando ironía…</p>
+      </div>
+
+      <!-- Métricas día -->
+      <div class="metric-row">
+        <button class="metric" id="m-energy" type="button" aria-label="Editar energía">
+          <span class="metric__lbl">ENERGÍA</span>
+          <span class="metric__val" id="m-energy-val">—</span>
+          <span class="metric__hint">/5</span>
+        </button>
+        <button class="metric" id="m-sleep" type="button" aria-label="Editar sueño">
+          <span class="metric__lbl">SUEÑO</span>
+          <span class="metric__val" id="m-sleep-val">—</span>
+          <span class="metric__hint">hrs</span>
+        </button>
+        <button class="metric" id="m-water" type="button" aria-label="Sumar agua">
+          <span class="metric__lbl">AGUA</span>
+          <span class="metric__val" id="m-water-val">0</span>
+          <span class="metric__hint">vasos</span>
+        </button>
+      </div>
+
+      <!-- Box hoy -->
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__eyebrow">CLIENTES HOY</span>
+          <button class="panel__more" data-goto="box-mode" type="button">BOX MODE →</button>
+        </div>
+        <div id="today-clients" class="today-clients"></div>
+      </div>
+
+      <!-- Pagos del mes resumen -->
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__eyebrow">PAGOS DEL MES</span>
+          <button class="panel__more" data-goto="pagos" type="button">VER →</button>
+        </div>
+        <div class="money-grid">
+          <div class="money-card">
+            <span class="money-card__label">Esperado</span>
+            <span class="money-card__val" id="pay-expected">$0</span>
+          </div>
+          <div class="money-card">
+            <span class="money-card__label">Recibido</span>
+            <span class="money-card__val money-card__val--ok" id="pay-received">$0</span>
+          </div>
+          <div class="money-card money-card--big">
+            <span class="money-card__label">Pendiente</span>
+            <span class="money-card__val money-card__val--big" id="pay-pending">$0</span>
+            <div class="bar"><div class="bar__fill" id="pay-bar"></div></div>
+            <span class="money-card__sub" id="pay-sub">— atrasados</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tareas críticas -->
+      <h2 class="section-title">SISTEMA · MONITOREO</h2>
+      <div class="cards">
+        <article class="syscard" data-goto="clientes">
+          <div class="syscard__head">
+            <span class="syscard__icon">👥</span>
+            <span class="syscard__title">CLIENTES</span>
+          </div>
+          <div class="syscard__status" id="cli-status">0</div>
+          <div class="syscard__line" id="cli-line">Sin clientes registrados.</div>
+          <div class="syscard__bar"><div class="syscard__fill" id="cli-bar"></div></div>
+        </article>
+        <article class="syscard" data-goto="pagos">
+          <div class="syscard__head">
+            <span class="syscard__icon">$</span>
+            <span class="syscard__title">PAGOS</span>
+          </div>
+          <div class="syscard__status" id="pag-status">0</div>
+          <div class="syscard__line" id="pag-line">Sin pagos atrasados.</div>
+          <div class="syscard__bar"><div class="syscard__fill" id="pag-bar"></div></div>
+        </article>
+        <article class="syscard" data-goto="habitos">
+          <div class="syscard__head">
+            <span class="syscard__icon">◉</span>
+            <span class="syscard__title">DISCIPLINA</span>
+          </div>
+          <div class="syscard__status" id="hab-status">0/0</div>
+          <div class="syscard__line" id="hab-line">Sin marcar.</div>
+          <div class="syscard__bar"><div class="syscard__fill" id="hab-bar"></div></div>
+        </article>
+        <article class="syscard" data-goto="r3">
+          <div class="syscard__head">
+            <span class="syscard__icon">⚙</span>
+            <span class="syscard__title">YAMAHA R3</span>
+          </div>
+          <div class="syscard__status" id="moto-status">Sin datos</div>
+          <div class="syscard__line" id="moto-line">La R3 también come plata.</div>
+          <div class="syscard__bar"><div class="syscard__fill" id="moto-bar"></div></div>
+        </article>
+      </div>
+
+      <div class="footer-tag">CHAMA BOX · v1.0 · El cuerpo no se construye con excusas.</div>
+    </section>
+
+    <!-- ========= CLIENTES ========= -->
+    <section class="view hidden" data-view="clientes" aria-label="Clientes">
+      <div class="vhead">
+        <h1 class="vhead__title">CLIENTES</h1>
+        <p class="vhead__sub">Gestión real. Sin filosofía.</p>
+      </div>
+      <button class="cta" id="btn-add-client" type="button">+ NUEVO CLIENTE</button>
+      <div class="seg seg--scroll">
+        <button class="seg__btn is-active" data-cli-filter="todos">Todos</button>
+        <button class="seg__btn" data-cli-filter="activo">Activos</button>
+        <button class="seg__btn" data-cli-filter="pendiente">Pendientes</button>
+        <button class="seg__btn" data-cli-filter="atrasado">Atrasados</button>
+      </div>
+      <div class="filters">
+        <input type="search" id="cli-search" class="select" placeholder="Buscar cliente…" />
+      </div>
+      <div id="clients-list" class="list"></div>
+    </section>
+
+    <!-- ========= RUTINAS ========= -->
+    <section class="view hidden" data-view="rutinas" aria-label="Rutinas">
+      <div class="vhead">
+        <h1 class="vhead__title">RUTINAS</h1>
+        <p class="vhead__sub">Programa el trabajo. El músculo no improvisa.</p>
+      </div>
+      <button class="cta" id="btn-add-routine" type="button">+ NUEVA RUTINA</button>
+      <div class="filters">
+        <select id="rut-cli-filter" class="select">
+          <option value="">Todos los clientes</option>
+        </select>
+      </div>
+      <div id="routines-list" class="list"></div>
+    </section>
+
+    <!-- ========= PAGOS ========= -->
+    <section class="view hidden" data-view="pagos" aria-label="Pagos">
+      <div class="vhead">
+        <h1 class="vhead__title">PAGOS</h1>
+        <p class="vhead__sub">Lo que entra. Lo que falta.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><span class="panel__eyebrow">RESUMEN DEL MES</span></div>
+        <div class="money-grid money-grid--full">
+          <div class="money-card">
+            <span class="money-card__label">Clientes activos</span>
+            <span class="money-card__val" id="p-active-count">0</span>
+          </div>
+          <div class="money-card">
+            <span class="money-card__label">Esperado</span>
+            <span class="money-card__val" id="p-expected">$0</span>
+          </div>
+          <div class="money-card">
+            <span class="money-card__label">Recibido</span>
+            <span class="money-card__val money-card__val--ok" id="p-received">$0</span>
+          </div>
+          <div class="money-card money-card--big">
+            <span class="money-card__label">Pendiente</span>
+            <span class="money-card__val money-card__val--big" id="p-pending">$0</span>
+            <div class="bar"><div class="bar__fill" id="p-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="cta" id="btn-add-payment" type="button">+ REGISTRAR PAGO</button>
+
+      <div class="seg seg--scroll">
+        <button class="seg__btn is-active" data-pag-filter="mes">Este mes</button>
+        <button class="seg__btn" data-pag-filter="atrasados">Atrasados</button>
+        <button class="seg__btn" data-pag-filter="todos">Todos</button>
+      </div>
+
+      <div id="payments-list" class="list"></div>
+    </section>
+
+    <!-- ========= BOX MODE ========= -->
+    <section class="view hidden" data-view="box-mode" aria-label="Box Mode">
+      <div class="vhead">
+        <h1 class="vhead__title">BOX MODE</h1>
+        <p class="vhead__sub" id="box-sub">Hoy · agenda táctica.</p>
+      </div>
+      <div class="seg seg--scroll" id="box-day-seg">
+        <button class="seg__btn" data-box-day="0">Lun</button>
+        <button class="seg__btn" data-box-day="1">Mar</button>
+        <button class="seg__btn" data-box-day="2">Mié</button>
+        <button class="seg__btn" data-box-day="3">Jue</button>
+        <button class="seg__btn" data-box-day="4">Vie</button>
+        <button class="seg__btn" data-box-day="5">Sáb</button>
+        <button class="seg__btn" data-box-day="6">Dom</button>
+      </div>
+      <div id="box-list" class="list"></div>
+    </section>
+
+    <!-- ========= R3 ========= -->
+    <section class="view hidden" data-view="r3" aria-label="Yamaha R3">
+      <div class="vhead">
+        <h1 class="vhead__title">YAMAHA R3</h1>
+        <p class="vhead__sub">Estado: <span id="moto-state-text">—</span> · La máquina respira.</p>
+      </div>
+
+      <div class="panel panel--auto">
+        <div class="dashboard">
+          <div class="dial">
+            <span class="dial__lbl">KM</span>
+            <span class="dial__val" id="r3-km">—</span>
+            <span class="dial__sub">odómetro</span>
+          </div>
+          <div class="dial">
+            <span class="dial__lbl">⛽</span>
+            <span class="dial__val" id="r3-fuel">—</span>
+            <span class="dial__sub">última carga</span>
+          </div>
+          <div class="dial">
+            <span class="dial__lbl">⚙</span>
+            <span class="dial__val" id="r3-oil">—</span>
+            <span class="dial__sub">cambio aceite</span>
+          </div>
+          <div class="dial">
+            <span class="dial__lbl">$</span>
+            <span class="dial__val" id="r3-spent">$0</span>
+            <span class="dial__sub">gastado mes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <button class="cta cta--small" data-r3-add="combustible">+ Combustible</button>
+        <button class="cta cta--small" data-r3-add="km">+ KM</button>
+        <button class="cta cta--small" data-r3-add="aceite">+ Aceite</button>
+        <button class="cta cta--small" data-r3-add="neumaticos">+ Neumáticos</button>
+        <button class="cta cta--small" data-r3-add="cadena">+ Cadena</button>
+        <button class="cta cta--small" data-r3-add="frenos">+ Frenos</button>
+        <button class="cta cta--small" data-r3-add="papeles">+ Papeles/Seguro</button>
+        <button class="cta cta--small" data-r3-add="observacion">+ Observación</button>
+      </div>
+
+      <div class="seg seg--scroll">
+        <button class="seg__btn is-active" data-r3-tab="bitacora">Bitácora</button>
+        <button class="seg__btn" data-r3-tab="upgrades">Upgrades</button>
+        <button class="seg__btn" data-r3-tab="rutas">Rutas</button>
+      </div>
+
+      <div data-r3-pane="bitacora">
+        <div id="r3-log" class="list"></div>
+      </div>
+
+      <div data-r3-pane="upgrades" class="hidden">
+        <button class="cta" id="btn-add-upgrade" type="button">+ NUEVO UPGRADE</button>
+        <div id="r3-upgrades" class="list"></div>
+      </div>
+
+      <div data-r3-pane="rutas" class="hidden">
+        <button class="cta" id="btn-add-route" type="button">+ NUEVA RUTA</button>
+        <div id="r3-routes" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ========= NUTRICIÓN ========= -->
+    <section class="view hidden" data-view="nutricion" aria-label="Nutrición">
+      <div class="vhead">
+        <h1 class="vhead__title">NUTRICIÓN</h1>
+        <p class="vhead__sub" id="nut-fecha">—</p>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric">
+          <span class="metric__lbl">PROTEÍNA</span>
+          <span class="metric__val" id="nut-prot">0</span>
+          <span class="metric__hint">g hoy</span>
+        </div>
+        <div class="metric">
+          <span class="metric__lbl">AGUA</span>
+          <span class="metric__val" id="nut-water">0</span>
+          <span class="metric__hint">vasos</span>
+        </div>
+        <div class="metric">
+          <span class="metric__lbl">COMIDAS</span>
+          <span class="metric__val" id="nut-meals">0</span>
+          <span class="metric__hint">hoy</span>
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <button class="cta cta--small" data-nut-add="comida">+ Comida</button>
+        <button class="cta cta--small" data-nut-add="proteina">+ Proteína</button>
+        <button class="cta cta--small" id="btn-water-plus" type="button">+ Vaso de agua</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><span class="panel__eyebrow">SUPLEMENTOS HOY</span></div>
+        <div id="suppl-list" class="suppl-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><span class="panel__eyebrow">REGISTRO DEL DÍA</span></div>
+        <div id="nut-log" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ========= HÁBITOS ========= -->
+    <section class="view hidden" data-view="habitos" aria-label="Hábitos">
+      <div class="vhead">
+        <h1 class="vhead__title">DISCIPLINA</h1>
+        <p class="vhead__sub" id="hab-fecha">—</p>
+      </div>
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__eyebrow">CHECKLIST DEL DÍA</span>
+          <button class="panel__more" id="btn-hab-reset" type="button">REINICIAR</button>
+        </div>
+        <ul class="checklist" id="habits-list"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel__head"><span class="panel__eyebrow">PROGRESO</span></div>
+        <div class="bar bar--lg"><div class="bar__fill" id="habits-bar-big"></div></div>
+        <p class="hint" id="habits-hint">—</p>
+      </div>
+      <div class="stat-strip">
+        <div class="stat">
+          <span class="stat__label">RACHA</span>
+          <span class="stat__val" id="hab-streak">0</span>
+          <span class="stat__unit">días</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">MEJOR</span>
+          <span class="stat__val" id="hab-best">0</span>
+          <span class="stat__unit">días</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">SEMANA</span>
+          <span class="stat__val" id="hab-week">0</span>
+          <span class="stat__unit">/7</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= CONFIG ========= -->
+    <section class="view hidden" data-view="config" aria-label="Configuración">
+      <div class="vhead">
+        <h1 class="vhead__title">CONFIGURACIÓN</h1>
+        <p class="vhead__sub">Parámetros del sistema.</p>
+      </div>
+
+      <form id="config-form" class="form">
+        <fieldset class="fset">
+          <legend>Identidad</legend>
+          <label class="field"><span>Nombre del owner</span><input type="text" name="ownerName" /></label>
+          <label class="field"><span>Nombre del box</span><input type="text" name="boxName" /></label>
+        </fieldset>
+
+        <fieldset class="fset">
+          <legend>Pagos</legend>
+          <label class="field"><span>Cuota mensual default (CLP)</span><input type="number" name="defaultFee" min="0" step="1000" /></label>
+          <label class="field"><span>Día de cobro (1-31)</span><input type="number" name="payday" min="1" max="31" /></label>
+        </fieldset>
+
+        <fieldset class="fset">
+          <legend>Moto</legend>
+          <label class="field"><span>Modelo</span><input type="text" name="motoModel" /></label>
+          <label class="field"><span>Patente / Placa</span><input type="text" name="motoPlate" /></label>
+        </fieldset>
+
+        <fieldset class="fset">
+          <legend>Hábitos personalizados</legend>
+          <p class="hint">Edita los hábitos del checklist diario. Uno por línea.</p>
+          <label class="field">
+            <span>Lista</span>
+            <textarea name="habitsList" rows="8"></textarea>
+          </label>
+        </fieldset>
+
+        <button type="submit" class="cta">GUARDAR CAMBIOS</button>
+      </form>
+
+      <div class="panel panel--danger">
+        <div class="panel__head"><span class="panel__eyebrow">ZONA PELIGROSA</span></div>
+        <p class="hint">Esto borra TODO. No hay vuelta atrás.</p>
+        <button class="cta cta--danger" id="btn-reset" type="button">RESETEAR DATOS</button>
+      </div>
+
+      <div class="footer-tag">CHAMA BOX · BRAYAN MORALES · Performance OS</div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" role="navigation" aria-label="Módulos">
+    <button class="tab is-active" data-tab="dashboard" type="button">
+      <svg viewBox="0 0 24 24" class="tab__ico" aria-hidden="true"><path d="M13 2 L3 14 H11 L9 22 L21 10 H13 Z" fill="currentColor"/></svg>
+      <span>HOY</span>
+    </button>
+    <button class="tab" data-tab="clientes" type="button">
+      <svg viewBox="0 0 24 24" class="tab__ico" aria-hidden="true"><circle cx="9" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 20 C3 16 6 14 9 14 C12 14 15 16 15 20" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 19 C14 17 16 16 17 16 C19 16 21 17 21 19" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>CLIENTES</span>
+    </button>
+    <button class="tab" data-tab="rutinas" type="button">
+      <svg viewBox="0 0 24 24" class="tab__ico" aria-hidden="true"><rect x="2" y="9" width="3" height="6" fill="currentColor"/><rect x="19" y="9" width="3" height="6" fill="currentColor"/><rect x="5" y="11" width="2" height="2" fill="currentColor"/><rect x="17" y="11" width="2" height="2" fill="currentColor"/><rect x="7" y="11" width="10" height="2" fill="currentColor"/></svg>
+      <span>RUTINAS</span>
+    </button>
+    <button class="tab" data-tab="pagos" type="button">
+      <svg viewBox="0 0 24 24" class="tab__ico" aria-hidden="true"><path d="M4 7 H20 V17 H4 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 11 H20" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="14" r="1" fill="currentColor"/></svg>
+      <span>PAGOS</span>
+    </button>
+    <button class="tab" data-tab="garage" id="tab-garage" type="button">
+      <svg viewBox="0 0 24 24" class="tab__ico" aria-hidden="true"><circle cx="6" cy="6" r="1.6" fill="currentColor"/><circle cx="12" cy="6" r="1.6" fill="currentColor"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/><circle cx="12" cy="18" r="1.6" fill="currentColor"/><circle cx="18" cy="18" r="1.6" fill="currentColor"/></svg>
+      <span>MÁS</span>
+    </button>
+  </nav>
+
+  <!-- Drawer -->
+  <div class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-label="Más">
+    <div class="drawer__sheet">
+      <div class="drawer__head">
+        <h2>MÁS MÓDULOS</h2>
+        <button class="x" id="drawer-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="drawer__list">
+        <button class="drawer__item" data-tab="box-mode" type="button">
+          <span class="drawer__ico">▸</span>
+          <div><strong>Box Mode</strong><em>agenda táctica del día</em></div>
+          <span class="drawer__chev">›</span>
+        </button>
+        <button class="drawer__item" data-tab="r3" type="button">
+          <span class="drawer__ico">⚙</span>
+          <div><strong>Yamaha R3</strong><em>mantención · upgrades · rutas</em></div>
+          <span class="drawer__chev">›</span>
+        </button>
+        <button class="drawer__item" data-tab="nutricion" type="button">
+          <span class="drawer__ico">◐</span>
+          <div><strong>Nutrición</strong><em>proteína · agua · suplementos</em></div>
+          <span class="drawer__chev">›</span>
+        </button>
+        <button class="drawer__item" data-tab="habitos" type="button">
+          <span class="drawer__ico">◉</span>
+          <div><strong>Disciplina</strong><em>checklist · racha</em></div>
+          <span class="drawer__chev">›</span>
+        </button>
+        <button class="drawer__item" data-tab="config" type="button">
+          <span class="drawer__ico">≡</span>
+          <div><strong>Configuración</strong><em>identidad · pagos · moto</em></div>
+          <span class="drawer__chev">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+    <div class="modal__back" data-modal-close></div>
+    <div class="modal__sheet">
+      <div class="modal__head">
+        <h2 id="modal-title">—</h2>
+        <button class="x" data-modal-close aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal__body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"><span id="toast-text">—</span></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
